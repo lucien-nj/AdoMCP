@@ -1,0 +1,1 @@
+docker run -d --name my-mcp-server -p 5100:5100 -v ./appsettings.json:/app/appsettings.json ado-mcp-server:1.0
