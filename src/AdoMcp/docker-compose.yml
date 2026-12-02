@@ -1,0 +1,30 @@
+name: adomcp-server
+services:
+  adomcp-server:
+    # 对应你离线导入 (docker load) 的镜像名称和标签
+    image: adomcp-server:2.0
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: adomcp-server
+    restart: unless-stopped
+    ports:
+      # 映射宿主机 5100 端口到容器的 5100 端口
+      - "5100:5100"
+    environment:
+      - TZ=Asia/Shanghai
+      # 强制开启 HTTP/SSE 网络模式
+      - ADOMCP_MODE=http
+      # 监听所有网卡以便局域网内其他 AI 客户端调用
+      - ADOMCP_URLS=http://0.0.0.0:5100
+      # （可选）通过环境变量直接注入数据库连接，无需改配置文件，支持多库索引 __0, __1
+      # - Databases__0__Name=main-db
+      # - Databases__0__DbType=SqlServer
+      # - Databases__0__ConnectionString=Server=192.168.1.100;Database=MyDb;User Id=sa;Password=***;TrustServerCertificate=true;
+    volumes:
+      # 挂载宿主机的数据库连接配置文件，方便在不重启重建镜像的情况下修改连接串
+      - ./appsettings.json:/app/appsettings.json:ro
+    # 默认仅开启只读查询 (query_sql) 以保障生产库安全；
+    # 如需允许大模型执行写操作 (INSERT/UPDATE/DELETE)，请取消下方 command 的注释：
+    # command: ["--allow-any-sql"]
+
